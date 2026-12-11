@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fuente de Levitación Hidrodinámica</title>
+<style>
+  /* ============================================================
+     COLORES Y FUENTES: cambia aquí y se actualiza toda la página
+     ============================================================ */
+  :root {
+    --papel: #fbfdff;        /* hoja de cuaderno */
+    --cuadro: #d3e6f1;       /* líneas de la cuadrícula */
+    --tinta: #12334d;        /* texto */
+    --suave: #52697a;        /* texto secundario */
+    --pluma: #2455c4;        /* notas a mano (pluma azul) */
+    --margen: #e0553a;       /* línea roja del margen */
+    --marcatexto: #ffe873;   /* subrayado amarillo */
+    --pelota: #f0a13a;
+    --letra: "Segoe Print", "Bradley Hand", "Chalkboard SE", "Comic Sans MS", cursive;
+    --texto: "Trebuchet MS", "Segoe UI", Verdana, sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    color: var(--tinta);
+    font-family: var(--texto);
+    font-size: 1.05rem;
+    line-height: 1.7;
+    background-color: var(--papel);
+    background-image:
+      linear-gradient(var(--cuadro) 1px, transparent 1px),
+      linear-gradient(90deg, var(--cuadro) 1px, transparent 1px);
+    background-size: 28px 28px;
+  }
+  /* línea roja de margen, como en un cuaderno */
+  body::before {
+    content: ""; position: fixed; top: 0; bottom: 0; left: 1.1rem; width: 2px;
+    background: var(--margen); opacity: .55; pointer-events: none;
+  }
+  .hoja { max-width: 860px; margin: 0 auto; padding: 0 1.25rem 0 2.4rem; }
+  p { margin: 0 0 1rem; max-width: 60ch; }
+  h1, h2, h3 { line-height: 1.15; margin: 0; }
+  h2 { font-size: clamp(1.5rem, 4.5vw, 2rem); margin-bottom: 1.25rem; }
+  section { padding: 2.75rem 0; }
+  .nota { font-family: var(--letra); color: var(--pluma); font-size: 1.05rem; line-height: 1.4; }
+  mark { background: linear-gradient(transparent 35%, var(--marcatexto) 35%, var(--marcatexto) 90%, transparent 90%); color: inherit; padding: 0 .15em; }
+
+  /* ---------- Encabezado ---------- */
+  .hero { padding-top: 2.5rem; display: grid; gap: 1.5rem; align-items: center; }
+  .hero h1 { font-size: clamp(2.2rem, 8vw, 3.6rem); font-weight: 800; letter-spacing: -.01em; margin: .4rem 0 1.1rem; }
+  .hero .intro { font-size: 1.15rem; }
+  .hero svg { width: 100%; max-width: 270px; height: auto; justify-self: center; }
+  @media (min-width: 760px) { .hero { grid-template-columns: 1.5fr 1fr; } }
+  .pelota { animation: mecer 3.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+  @keyframes mecer { 0%,100% { transform: translate(0,0); } 50% { transform: translate(3px,-6px); } }
+  @media (prefers-reduced-motion: reduce) { .pelota { animation: none; } }
+
+  /* ---------- Cómo funciona: texto corrido con notas al margen ---------- */
+  .explica { display: grid; gap: .15rem; }
+  .explica .nota { margin-top: 1.1rem; }
+  @media (min-width: 760px) {
+    .explica { grid-template-columns: 170px 1fr; column-gap: 1.5rem; }
+    .explica .nota { margin-top: .25rem; text-align: right; }
+  }
+
+  /* ---------- Lo que construimos ---------- */
+  .medidas { list-style: none; margin: 0 0 1.25rem; padding: 0; }
+  .medidas li { padding: .9rem 0; border-bottom: 1px dashed #9db8c8; display: grid; gap: .1rem; }
+  .medidas b { font-size: 1.1rem; }
+  .medidas span { color: var(--suave); }
+  .medidas .nota { margin: 0; }
+  @media (min-width: 760px) {
+    .medidas li { grid-template-columns: 190px 1fr; gap: 1.25rem; align-items: baseline; }
+    .medidas .nota { text-align: right; }
+  }
+  .aparte { background: #fff; border: 2px solid var(--pluma); border-radius: 4px 14px 6px 12px; padding: 1rem 1.25rem; transform: rotate(-.6deg); max-width: 56ch; }
+  .aparte p { margin: 0; }
+
+  /* ---------- Cómo nos fue (EDITA con su historia) ---------- */
+  .historia { display: grid; gap: 1.5rem; }
+  .historia h3 { font-size: 1.1rem; margin-bottom: .35rem; }
+  .historia p { margin: 0; }
+  @media (min-width: 760px) { .historia { grid-template-columns: 1fr 1fr; gap: 2.5rem; } }
+
+  /* ---------- Evidencias ---------- */
+  .fotos { display: grid; gap: 2rem 1.5rem; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); margin-bottom: 2.5rem; padding-top: .5rem; }
+  .foto { margin: 0; background: #fff; padding: .6rem .6rem 0; box-shadow: 0 3px 10px rgba(18,51,77,.22); position: relative; transform: rotate(-1.5deg); }
+  .foto:nth-child(even) { transform: rotate(1.3deg); }
+  .foto::before { content: ""; position: absolute; top: -12px; left: 50%; width: 80px; height: 24px; margin-left: -40px; background: rgba(255,232,115,.7); transform: rotate(-3deg); }
+  .marco { aspect-ratio: 4/3; background: #eaf3f8; border: 1px dashed #9db8c8; display: flex; align-items: center; justify-content: center; text-align: center; padding: .5rem; color: var(--suave); font-size: .92rem; position: relative; overflow: hidden; }
+  .marco img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .foto figcaption { font-family: var(--letra); color: var(--pluma); padding: .6rem .2rem .7rem; font-size: .95rem; line-height: 1.35; }
+  .video-caja { max-width: 720px; background: #fff; padding: .6rem .6rem 0; box-shadow: 0 3px 10px rgba(18,51,77,.22); }
+  .video-caja video, .video-caja iframe { width: 100%; aspect-ratio: 16/9; border: 0; display: block; background: #12334d; }
+  .video-caja .nota { padding: .6rem .2rem .7rem; margin: 0; font-size: .95rem; }
+
+  /* ---------- Reporte ---------- */
+  .reporte { text-align: center; }
+  .reporte p { margin: 0 auto 1.5rem; }
+  .boton { display: inline-block; background: var(--tinta); color: #fff; font-weight: 700; text-decoration: none; padding: 1rem 1.8rem; border-radius: 10px; box-shadow: 4px 4px 0 var(--pelota); }
+  .boton:hover { transform: translate(-1px,-1px); box-shadow: 5px 5px 0 var(--pelota); }
+  .boton:focus-visible { outline: 3px solid var(--pluma); outline-offset: 4px; }
+
+  footer { padding: 1.5rem 0 2.5rem; }
+  footer p { margin: 0 auto; text-align: center; }
+
+  /* ---------- Ventana emergente de fotos ---------- */
+  .marco img { cursor: zoom-in; }
+  .marco::after { content: "🔍 Toca para ampliar"; position: absolute; right: .4rem; bottom: .4rem; background: rgba(18,51,77,.82); color: #fff; font-size: .78rem; padding: .2rem .55rem; border-radius: 999px; pointer-events: none; }
+  .indicacion { margin: 0 0 1.2rem; }
+  .visor { position: fixed; inset: 0; z-index: 1000; display: none; align-items: center; justify-content: center; flex-direction: column; padding: 1rem; background: rgba(10,25,38,.92); }
+  .visor.abierto { display: flex; }
+  .visor img { max-width: 100%; max-height: 82vh; width: auto; height: auto; object-fit: contain; border-radius: 4px; box-shadow: 0 6px 30px rgba(0,0,0,.5); cursor: zoom-out; }
+  .visor p { color: #fff; text-align: center; margin: .8rem 0 0; font-size: .95rem; max-width: 700px; }
+  .visor button { position: absolute; top: .8rem; right: .8rem; width: 44px; height: 44px; border: 0; border-radius: 50%; background: #fff; color: #12334d; font-size: 1.6rem; line-height: 1; cursor: pointer; }
+
+  /* ---------- Video en ventana emergente ---------- */
+  .video-tarjeta { position: relative; display: block; width: 100%; aspect-ratio: 9/16; border: 0; padding: 0; cursor: pointer; background: #12334d center / cover no-repeat; overflow: hidden; }
+  .video-play { position: absolute; top: 50%; left: 50%; width: 68px; height: 68px; margin: -34px 0 0 -34px; border-radius: 50%; background: rgba(255,255,255,.92); color: #12334d; font-size: 1.7rem; line-height: 68px; padding-left: 5px; box-sizing: border-box; text-align: center; box-shadow: 0 3px 12px rgba(0,0,0,.4); }
+  .video-aviso { position: absolute; right: .4rem; bottom: .4rem; background: rgba(18,51,77,.82); color: #fff; font-size: .78rem; padding: .2rem .55rem; border-radius: 999px; }
+  /* Video vertical (grabado con el celular): tarjeta angosta y centrada */
+  .video-caja { max-width: 280px; margin: 0 auto; }
+  .visor iframe { width: min(100%, calc(88vh * 9 / 16)); aspect-ratio: 9/16; border: 0; background: #000; border-radius: 4px; }
+</style>
+</head>
+<body>
+<div class="hoja">
+
+<!-- ============================================================
+     1. ENCABEZADO E INTRODUCCIÓN
+     EDITA: materia y nombres del equipo
+     ============================================================ -->
+<header class="hero">
+  <div>
+    <p class="nota">Análisis de Fluidos · Equipo # 1 </p>
+    <h1>Fuente de Levitación Hidrodinámica</h1>
+    <p class="intro">
+      Construimos una fuente en la que una pelota se queda flotando en el aire,
+      apoyada <mark>sin tocar ningún soporte</mark>. Lo único que la sostiene es un chorro de agua
+      que sube desde abajo.
+    </p>
+    <p>
+      A simple vista parece raro que se quede ahí, pero todo pasa porque el chorro compensa el peso de la pelota y el agua la mantiene centrada...
+    </p>
+  </div>
+
+  <!-- Dibujo ilustrativo (no necesitas editarlo) -->
+  <svg viewBox="0 0 240 340" role="img" aria-label="Dibujo de una pelota suspendida sobre un chorro de agua vertical">
+    <g fill="none" stroke="#12334d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M28 18 L212 20 L152 78 L90 77 Z" fill="#d3e6f1"/>
+      <path d="M62 78 L61 262 L180 263 L178 78" fill="#d3e6f1" fill-opacity=".4"/>
+      <path d="M113 262 L127 262 L123 150 L117 150 Z" fill="#2f86b0" fill-opacity=".7" stroke="#2f86b0"/>
+      <path d="M38 262 L202 263 L200 322 L40 321 Z" fill="#12334d"/>
+    </g>
+    <g class="pelota">
+      <circle cx="120" cy="124" r="26" fill="#f0a13a" stroke="#12334d" stroke-width="3"/>
+      <circle cx="111" cy="115" r="6" fill="#fff" fill-opacity=".55"/>
+    </g>
+    <g stroke="#2455c4" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M176 112 L176 150 M170 143 L176 151 L182 143"/>
+      <path d="M62 150 L62 112 M56 120 L62 112 L68 120"/>
+    </g>
+    <g font-family="Segoe Print, Bradley Hand, Comic Sans MS, cursive" font-size="13" fill="#2455c4">
+      <text x="186" y="136">peso</text>
+      <text x="4" y="168">empuje</text>
+    </g>
+  </svg>
+</header>
+
+<main>
+
+  <!-- ============================================================
+       CÓMO FUNCIONA — EDITA los textos con tus propias palabras
+       ============================================================ -->
+  <section>
+    <h2>¿Por qué no se cae?</h2>
+    <div class="explica">
+      <p class="nota">1. Las fuerzas se igualan</p>
+      <p>El peso jala la pelota hacia abajo y el chorro la empuja hacia arriba. Cuando las dos fuerzas valen lo mismo, la pelota se queda quieta en el aire.</p>
+
+      <p class="nota">2. El agua rápida jala</p>
+      <p>Donde el agua corre más rápido, la presión baja (es el principio de Bernoulli). Si la pelota se corre a un lado, esa diferencia de presión la regresa al centro del chorro.</p>
+
+      <p class="nota">3. El agua se pega</p>
+      <p>Esto es el efecto Coandă: el agua tiende a pegarse a una superficie curva. Rodea la pelota en vez de rebotar, y eso ayuda a que se mantenga estable.</p>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       2. CARACTERÍSTICAS DEL PROTOTIPO
+       Para agregar una: copia un <li>...</li> completo y cambia el texto.
+       ============================================================ -->
+  <section>
+    <h2>Sobre lo que construimos...</h2>
+    <ul class="medidas">
+      <li>
+        <span class="nota">¿Qué impulsa el chorro de agua?</span>
+        <span><b>Una bomba sumergible de 60 W.</b> De un caudal real de 800 L/h aprox.</span>
+      </li>
+      <li>
+        <span class="nota">Funciona sin mangueras</span>
+        <span><b>El chorro de agua sale de manera directa desde abajo.</b> El agua sale derecho hacia arriba.</span>
+      </li>
+      <li>
+        <span class="nota">Estructura inferior</span>
+        <span><b>Base y gabinete de madera de 35 x 35 x 80cm</b> con el tanque abajo y una puerta lateral para llegar a la bomba.</span>
+      </li>
+      <li>
+        <span class="nota">¿Cómo se regresa el agua?</span>
+        <span><b>Por medio de una tolva de retorno.</b> Es un embudo que recoge el agua y la regresa al tanque.</span>
+      </li>
+      <li>
+        <span class="nota">Para apreciar el funcionamiento</span>
+        <span><b>Se construyó una cámara superior de acrílico transparente.</b></span>
+      </li>
+      <li>
+        <span class="nota">La esfera</span>
+        <span><b>Usamos una esfera ligera y hueca;</b> si es más pesada el chorro no la levanta igual, y si es muy grande el flujo batallaba más para acomodarla.</span>
+      </li>
+    </ul>
+    <div class="aparte">
+      <p class="nota">Dato de nuestro diseño:</p>
+      <p>Cuando la pelota se sale un poco del chorro y cae hacia un lado, la caída de la misma tolva la va guiando otra vez hacia la zona del chorro.</p>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       CÓMO NOS FUE — EDITA: cuenta lo que pasó de verdad.
+       Cuando tengan los datos finales, borra los [corchetes] y escribe.
+       ============================================================ -->
+  <section>
+    <h2>¿Cómo nos fue?</h2>
+    <div class="historia">
+      <div>
+        <h3>Lo que no salió a la primera...</h3>
+        <p>Al principio el agua salpicaba hacia afuera y hacía falta que todo regresara bien sin perder líquido ni batallar para revisar por dentro. Para resolverlo, armamos el gabinete de madera con puerta lateral para tener acceso cómodo, acomodamos la tolva superior para encauzar el retorno del agua hacia el tanque de abajo y pusimos la cámara de acrílico arriba para contener las gotas. También hubo que ir calibrando el chorro y probar cómo respondía la pelota para que se mantuviera suspendida y volviera al centro cuando se le tocaba o desplazaba. </p>
+      </div>
+      <div>
+        <h3>Lo que aprendimos...</h3>
+        <p>Ver la pelota sostenerse en el chorro es fácil de entender cuando ves cómo el agua tira hacia arriba y el flujo alrededor de la esfera ayuda a que no se salga de golpe. Lo que más pesa en el funcionamiento es que la boquilla salga sin mangueras para que el chorro suba parejo, y que el retorno por la tolva hacia el tanque haga bien su trabajo para que el circuito siga circulando sin desbordarse. Si lo volviéramos a hacer, apuntaríamos bien las piezas desde el inicio y probaríamos más cambios en la boquilla y en el retorno para ver cómo responde.</p>
+      </div>
+    </div>
+    <div class="aparte" style="margin-top: 1.5rem; transform: rotate(.5deg);">
+    <p class="nota">Sobre las boquillas:</p>
+    <p>Con una boquilla corta el chorro se desestabilizaba más rápido. La larga baja más en el agua y da un chorro más parejo, por eso es la que usamos; también probamos una impresa y, aunque el retorno regresa el agua al tanque, el largo de la boquilla sí influye en la estabilidad del chorro.</p>
+  </div>
+  </section>
+
+  <!-- ============================================================
+       3. EVIDENCIAS (FOTOS Y VIDEO)
+       ============================================================ -->
+  <section>
+    <h2>Míralo funcionando</h2>
+    <p class="nota indicacion">👆 Haz clic (o toca) en una foto para verla completa.</p>
+
+    <!-- FOTOS
+         1) Guarda tus fotos en la MISMA carpeta que este index.html.
+         2) Ponles de nombre foto1.jpg, foto2.jpg, foto3.jpg
+            (o cambia el nombre dentro de src="..." para que coincida).
+         3) Mientras no existan, se ve un recuadro punteado.
+         Para agregar más: copia un bloque <figure>...</figure> completo. -->
+    <div class="fotos">
+  <figure class="foto">
+    <div class="marco">
+      <img src="1000390565.jpg" alt="Gabinete de madera con cámara de acrílico" onerror="this.style.display='none'">
+    </div>
+    <figcaption>El gabinete de madera con la cámara de acrílico arriba.</figcaption>
+  </figure>
+
+  <figure class="foto">
+    <div class="marco">
+      <img src="1000390568.jpg" alt="Interior del gabinete con tolva y forro negro" onerror="this.style.display='none'">
+    </div>
+    <figcaption>Por dentro del gabinete, con la tolva arriba y el forro negro.</figcaption>
+  </figure>
+
+  <figure class="foto">
+    <div class="marco">
+      <img src="1000390574.jpg" alt="Bomba sumergida dentro de la cubeta" onerror="this.style.display='none'">
+    </div>
+    <figcaption>La bomba sumergida dentro del tanque.</figcaption>
+  </figure>
+
+  <figure class="foto">
+    <div class="marco">
+      <img src="1000390589.jpg" alt="Boquilla impresa azul" onerror="this.style.display='none'">
+    </div>
+    <figcaption>La boquilla impresa.</figcaption>
+  </figure>
+
+  <figure class="foto">
+    <div class="marco">
+      <img src="1000390586.jpg" alt="Boquilla larga usada en el video" onerror="this.style.display='none'">
+    </div>
+    <figcaption>La boquilla larga con la que se grabó el video.</figcaption>
+  </figure>
+</div>
+
+    <!-- VIDEO: usa SOLO UNA de las 3 opciones.
+
+        
+
+    <!-- OPCIÓN B — YouTube: quita los símbolos de comentario, borra la OPCIÓN A
+         y cambia ID_DEL_VIDEO por el código al final del enlace
+         (en https://youtu.be/abc123 el código es abc123).
+    <div class="video-caja">
+      <iframe src="https://www.youtube.com/embed/ID_DEL_VIDEO" title="Video del proyecto" allowfullscreen></iframe>
+      <p class="nota">El prototipo en marcha.</p>
+    </div>
+    -->
+
+    
+    <div class="video-caja">
+      <!-- Para cambiar el video: reemplaza el código largo (entre /d/ y /preview) en data-video y en data-id -->
+      <button type="button" class="video-tarjeta" data-video="https://drive.google.com/file/d/1Hhtgsx9oFk9uAR5MjsOGOO573wx5bHcR/preview" data-id="1Hhtgsx9oFk9uAR5MjsOGOO573wx5bHcR" aria-label="Ver el video del proyecto">
+        <span class="video-play">&#9654;</span>
+        <span class="video-aviso">🔍 Toca para ver el video</span>
+      </button>
+      <p class="nota">Aquí se puede apreciar nuestro proyecto funcionando :D.</p>
+    </div>
+    
+  </section>
+
+  <!-- ============================================================
+       4. BOTÓN AL REPORTE COMPLETO
+       EDITA: reemplaza [PEGA_AQUI_TU_LINK_DE_DRIVE] (con todo y corchetes) por tu enlace.
+       ============================================================ -->
+  <section class="reporte">
+    <h2>¿Quieres ver los cálculos?</h2>
+    <p>Todo el análisis, los datos y las conclusiones lo pueden encontrar en nuestro reporte.</p>
+    <a class="boton" href="https://drive.google.com/file/d/1PZQHzrOGiYxJe-1zKQUgUrzcj7EH5Wy1/view?usp=drivesdk" target="_blank" rel="noopener">Ver reporte completo en Google Drive</a>
+  </section>
+
+</main>
+
+<footer>
+  <!-- EDITA: integrantes, grupo, profesor y fecha -->
+  <p class="nota"><b>Hecho por:</b></p>
+  <p class="nota"> · Heras Santiesteban Alessandra Guadalupe</p>
+  <p class="nota"> · Salazar Félix Alejandra Nailea</p>
+  <p class="nota"> · Verdugo Rochín Aolanis Danae</p>
+  <p class="nota"> · Lizárraga Najera Isabella Daniela</p>
+  <p class="nota"> · Dórame Ruíz Oliver Jassiel</p>
+  <p class="nota"> · Samaniego Cervantes Leonardo</p>
+  <p class="nota"> · Mejía Castro Jesús Iván</p>
+  <p class="nota"> · Landeros López Edder Rogelio</p>
+  <p class="nota"> · Martínez Lizárraga Jorge Isaac</p>
+
+  <p style="font-family: var(--texto); color: var(--suave); font-size: .95rem; margin-top: 1.5rem;">
+    Materia: Análisis de fluidos S117<br>
+    Grupo: ET03 11-12 p.m.<br>
+    Profesor: Ing. Ángel Velazco<br>
+    Fecha de entrega: 11-Diciembre-2026
+  </p>
+</footer>
+
+</div>
+
+<!-- Ventana emergente: se abre al tocar cualquier foto de Evidencias -->
+<div class="visor" id="visor" role="dialog" aria-modal="true" aria-label="Foto ampliada">
+  <button type="button" id="visor-cerrar" aria-label="Cerrar">&times;</button>
+  <img id="visor-img" alt="">
+  <p id="visor-texto"></p>
+</div>
+<script>
+  (function () {
+    var visor = document.getElementById('visor');
+    var img = document.getElementById('visor-img');
+    var texto = document.getElementById('visor-texto');
+    function abrir(foto) {
+      var fig = foto.closest('figure');
+      var cap = fig ? fig.querySelector('figcaption') : null;
+      img.src = foto.currentSrc || foto.src;
+      img.alt = foto.alt;
+      texto.textContent = cap ? cap.textContent : foto.alt;
+      visor.classList.add('abierto');
+      document.body.style.overflow = 'hidden';
+    }
+    function cerrar() {
+      visor.classList.remove('abierto');
+      document.body.style.overflow = '';
+      img.src = '';
+    }
+    document.addEventListener('click', function (e) {
+      var foto = e.target.closest('.marco img');
+      if (foto) { abrir(foto); return; }
+      if (visor.classList.contains('abierto') && e.target.closest('#visor') && e.target.tagName !== 'P') cerrar();
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') cerrar();
+    });
+  })();
+</script>
+
+<div class="visor" id="visor-video" role="dialog" aria-modal="true" aria-label="Video ampliado">
+  <button type="button" id="visor-video-cerrar" aria-label="Cerrar">&times;</button>
+  <iframe id="visor-video-frame" title="Video del proyecto" allow="autoplay; fullscreen" allowfullscreen></iframe>
+</div>
+<script>
+  (function () {
+    var visor = document.getElementById('visor-video');
+    var frame = document.getElementById('visor-video-frame');
+    // Intenta mostrar la miniatura del video de Drive; si no carga, se queda el fondo azul.
+    document.querySelectorAll('.video-tarjeta[data-id]').forEach(function (t) {
+      t.style.backgroundImage = "url('https://drive.google.com/thumbnail?id=" + t.getAttribute('data-id') + "&sz=w800')";
+    });
+    function cerrar() {
+      visor.classList.remove('abierto');
+      document.body.style.overflow = '';
+      frame.src = 'about:blank';
+    }
+    document.addEventListener('click', function (e) {
+      var t = e.target.closest('.video-tarjeta');
+      if (t) {
+        frame.src = t.getAttribute('data-video');
+        visor.classList.add('abierto');
+        document.body.style.overflow = 'hidden';
+        return;
+      }
+      if (visor.classList.contains('abierto') && (e.target === visor || e.target.closest('#visor-video-cerrar'))) cerrar();
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && visor.classList.contains('abierto')) cerrar();
+    });
+  })();
+</script>
+</body>
+</html>
